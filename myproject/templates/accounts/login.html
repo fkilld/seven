@@ -7,6 +7,7 @@
 
 <form method="post">
     {% csrf_token %}
+    {{ form.non_field_errors }}
     {% comment %} form = AuthenticationForm(request, data=request.POST) {% endcomment %}
     <div>
         <label for="{{ form.username.id_for_label }}">Username:</label>
@@ -37,5 +38,4 @@
 </form>
 
 <p>Don't have an account? <a href="{% url 'register' %}">Register here</a></p>
-<p><a href="{% url 'password_reset' %}">Forgot password?</a></p>
 {% endblock %}
