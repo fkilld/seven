@@ -7,6 +7,7 @@ from django.db.models import Q
 from django.core.paginator import Paginator
 from django.contrib.auth.mixins import LoginRequiredMixin,UserPassesTestMixin
 from django.contrib.auth.decorators import login_required
+from django.urls import reverse_lazy
 from django.views.generic import ListView,DeleteView,DetailView,UpdateView,CreateView
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth import authenticate, login as auth_login
@@ -141,7 +142,7 @@ class BlogCreateView(LoginRequiredMixin,CreateView):
 #         form = BlogForm(instance=blog)
 
 #     return render(request, 'blog/edit.html', {'form': form})
-class BlogUpdateView(LoginRequiredMixin,UpdateView):
+class BlogUpdateView(LoginRequiredMixin,UserPassesTestMixin,UpdateView):
     model = Blog
     form_class = BlogForm
     template_name = 'blog/edit.html'
@@ -166,8 +167,9 @@ class BlogUpdateView(LoginRequiredMixin,UpdateView):
 
 
 
-class BlogDeleteView(LoginRequiredMixin,DeleteView):
+class BlogDeleteView(LoginRequiredMixin,UserPassesTestMixin,DeleteView):
     model = Blog
+    success_url = reverse_lazy('home')
 
     template_name = 'blog/delete.html'
     def test_func(self):
