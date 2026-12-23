@@ -132,7 +132,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 LOGIN_REDIRECT_URL ='/'
 LOGOUT_REDIRECT_URL ='/'
 
-LOGIN_URL = '/login'
+LOGIN_URL = 'login'
 # http://127.0.0.1:8888/accounts/login/?next=/profile/
 
 

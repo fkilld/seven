@@ -36,3 +36,22 @@ class AuthorOnlyTests(BlogTestCase):
         self.client.force_login(self.author)
         self.assertRedirects(self.client.post(self.delete_url), reverse('home'))
         self.assertFalse(Blog.objects.exists())
+
+
+class LoginTests(BlogTestCase):
+    def test_visitors_can_open_a_post_and_find_the_login_page(self):
+        self.assertContains(self.client.get(self.blog.get_absolute_url()), '/login/')
+        self.assertContains(self.client.get('/login/'), 'Username')
+
+    def test_login_and_logout(self):
+        response = self.client.post('/login/', {'username': 'author', 'password': 'pass'}, follow=True)
+        self.assertContains(response, 'logout (author)')
+        response = self.client.post('/logout/', follow=True)
+        self.assertNotContains(response, 'logout (author)')
+
+    def test_wrong_password_shows_a_message(self):
+        response = self.client.post('/login/', {'username': 'author', 'password': 'wrong'})
+        self.assertContains(response, 'Please enter a correct username and password')
+
+    def test_private_pages_send_visitors_to_login(self):
+        self.assertRedirects(self.client.get('/profile/'), '/login/?next=/profile/')
