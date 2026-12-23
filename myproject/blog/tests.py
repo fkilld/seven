@@ -133,3 +133,14 @@ class ProfileTests(BlogTestCase):
     def test_a_wrong_value_shows_an_error(self):
         response = self.client.post('/profile/', {**self.data, 'website': 'not a link'})
         self.assertContains(response, 'Enter a valid URL')
+
+
+class DraftTests(BlogTestCase):
+    def test_only_the_author_can_read_a_draft(self):
+        Blog.objects.update(is_published=False)
+        url = self.blog.get_absolute_url()
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.client.force_login(self.author)
+        self.assertEqual(self.client.get(url).status_code, 200)
