@@ -43,6 +43,13 @@ class BlogForm(forms.ModelForm):
     class Meta:
         model = Blog
         fields = ['title', 'slug', 'content', 'featured_image', 'category', 'tags', 'is_published']
+
+    def clean_slug(self):
+        slug = self.cleaned_data['slug']
+        if slug == 'new' or Blog.objects.filter(slug=slug).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError('This slug is already used. Please choose another one.')
+        return slug
+
         
 class CategoryForm(forms.ModelForm):
     class Meta:

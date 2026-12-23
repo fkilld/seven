@@ -144,3 +144,21 @@ class DraftTests(BlogTestCase):
         self.assertEqual(self.client.get(url).status_code, 404)
         self.client.force_login(self.author)
         self.assertEqual(self.client.get(url).status_code, 200)
+
+
+class SlugTests(BlogTestCase):
+    def setUp(self):
+        super().setUp()
+        self.client.force_login(self.other)
+        self.data = {'title': 'Copy', 'content': 'Text', 'is_published': 'on'}
+
+    def test_a_slug_can_be_used_only_once(self):
+        for slug in ['first-post', 'new']:
+            response = self.client.post(reverse('blog_create'), {**self.data, 'slug': slug})
+            self.assertContains(response, 'This slug is already used')
+        self.assertEqual(Blog.objects.count(), 1)
+
+    def test_a_post_can_keep_its_own_slug(self):
+        mine = Blog.objects.create(title='Mine', slug='mine', content='Hi', author=self.other)
+        response = self.client.post(reverse('blog_update', args=['mine']), {**self.data, 'slug': 'mine'})
+        self.assertRedirects(response, mine.get_absolute_url())
