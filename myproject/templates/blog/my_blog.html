@@ -15,7 +15,7 @@
                     <img src="{{ blog.featured_image.url }}" alt="{{ blog.title }}" width="200" style="max-width: 100%; height: auto;">
                 </div>
             {% endif %}
-            <h3><a href="{% url 'blog_detail' blog.pk %}">{{ blog.title }}</a></h3>
+            <h3><a href="{% url 'blog_detail' blog.slug %}">{{ blog.title }}</a></h3>
             <p><strong>Category:</strong>
                 {% if blog.category %}
                     <a href="{% url 'category_detail' blog.category.pk %}">{{ blog.category.name }}</a>
@@ -30,9 +30,9 @@
             <p><strong>Likes:</strong> {{ blog.likes.count }}</p>
             <p>{{ blog.content|truncatewords:30 }}</p>
             <div class="actions">
-                <a href="{% url 'blog_detail' blog.pk %}">View</a>
-                <a href="{% url 'blog_update' blog.pk %}">Edit</a>
-                <a href="{% url 'blog_delete' blog.pk %}">Delete</a>
+                <a href="{% url 'blog_detail' blog.slug %}">View</a>
+                <a href="{% url 'blog_update' blog.slug %}">Edit</a>
+                <a href="{% url 'blog_delete' blog.slug %}">Delete</a>
             </div>
         </article>
         <hr>

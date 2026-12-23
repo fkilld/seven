@@ -2,7 +2,7 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import Blog
+from .models import Blog, Category, Comment
 
 
 class BlogTestCase(TestCase):
@@ -55,3 +55,37 @@ class LoginTests(BlogTestCase):
 
     def test_private_pages_send_visitors_to_login(self):
         self.assertRedirects(self.client.get('/profile/'), '/login/?next=/profile/')
+
+
+class LinkTests(BlogTestCase):
+    def test_lists_link_to_the_post(self):
+        category = Category.objects.create(name='News')
+        Blog.objects.update(category=category)
+        for page in ['/', reverse('category_detail', args=[category.pk]), reverse('profile_detail', args=[self.author.pk])]:
+            self.assertContains(self.client.get(page), 'href="/blog/first-post/"')
+
+
+class LikeAndCommentTests(BlogTestCase):
+    def setUp(self):
+        super().setUp()
+        self.client.force_login(self.other)
+        self.comment_url = reverse('add_comment', args=[self.blog.slug])
+
+    def test_like_and_unlike(self):
+        url = reverse('toggle_like', args=[self.blog.slug])
+        self.assertRedirects(self.client.post(url), self.blog.get_absolute_url())
+        self.assertEqual(self.blog.likes.count(), 1)
+        self.client.post(url)
+        self.assertEqual(self.blog.likes.count(), 0)
+
+    def test_comment_and_reply(self):
+        self.assertRedirects(self.client.post(self.comment_url, {'content': 'Nice'}), self.blog.get_absolute_url())
+        comment = Comment.objects.get()
+        self.client.post(self.comment_url, {'content': 'Thanks', 'parent_id': comment.pk})
+        self.assertEqual(comment.replies.get().content, 'Thanks')
+
+    def test_reply_must_belong_to_the_same_post(self):
+        second = Blog.objects.create(title='Second', slug='second', content='Hi', author=self.author)
+        comment = Comment.objects.create(blog=second, author=self.author, content='Elsewhere')
+        response = self.client.post(self.comment_url, {'content': 'Wrong place', 'parent_id': comment.pk})
+        self.assertEqual(response.status_code, 404)
