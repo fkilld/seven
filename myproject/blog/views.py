@@ -237,15 +237,15 @@ def profile_detail(request,pk):
     return render(request, 'accounts/profile_detail.html', context)
 
 @login_required
-def add_comment(request, blog_id):
-    blog = get_object_or_404(Blog, id=blog_id)    
+def add_comment(request, slug):
+    blog = get_object_or_404(Blog, slug=slug)    
     parent_comment = None   
     if request.method == 'POST':        
         form = CommentForm(request.POST)        
         parent_id = request.POST.get('parent_id')  
         print(parent_id)
         if parent_id:            
-            parent_comment = get_object_or_404(Comment, id=parent_id)   
+            parent_comment = get_object_or_404(Comment, id=parent_id, blog=blog)   
         if form.is_valid():
             comment = form.save(commit=False)
             comment.blog = blog
@@ -253,11 +253,11 @@ def add_comment(request, blog_id):
             comment.parent = parent_comment
             comment.save()
             messages.success(request, 'Comment added successfully!')
-    return redirect('blog_detail', pk=blog.pk)
+    return redirect(blog)
 
 @login_required
-def toggle_like(request, blog_id):
-    blog = get_object_or_404(Blog, id=blog_id)
+def toggle_like(request, slug):
+    blog = get_object_or_404(Blog, slug=slug)
     like_obj, created = BlogLike.objects.get_or_create(
         user=request.user,
         blog=blog
@@ -269,7 +269,7 @@ def toggle_like(request, blog_id):
     else:
         messages.success(request, 'Blog liked!')
 
-    return redirect('blog_detail', pk=blog.pk)
+    return redirect(blog)
 
 
 @login_required
