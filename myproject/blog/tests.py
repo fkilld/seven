@@ -1,6 +1,11 @@
+import io
+import tempfile
+
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
 from django.urls import reverse
+from PIL import Image
 
 from .models import Blog, Category, Comment
 
@@ -108,3 +113,23 @@ class OwnPostTests(BlogTestCase):
         response = self.client.get(reverse('my_blogs'))
         self.assertContains(response, 'First post')
         self.assertNotContains(response, 'Not mine')
+
+
+class ProfileTests(BlogTestCase):
+    def setUp(self):
+        super().setUp()
+        self.client.force_login(self.author)
+        self.data = {'username': 'author', 'email': 'author@example.com', 'first_name': 'A', 'last_name': 'B', 'bio': 'Hi'}
+
+    def test_profile_picture_is_saved(self):
+        picture = io.BytesIO()
+        Image.new('RGB', (2, 2)).save(picture, 'PNG')
+        with tempfile.TemporaryDirectory() as folder, override_settings(MEDIA_ROOT=folder):
+            avatar = SimpleUploadedFile('me.png', picture.getvalue(), content_type='image/png')
+            self.assertRedirects(self.client.post('/profile/', {**self.data, 'avatar': avatar}), '/profile/')
+        self.author.profile.refresh_from_db()
+        self.assertTrue(self.author.profile.avatar.name.startswith('profile_images/me'))
+
+    def test_a_wrong_value_shows_an_error(self):
+        response = self.client.post('/profile/', {**self.data, 'website': 'not a link'})
+        self.assertContains(response, 'Enter a valid URL')
