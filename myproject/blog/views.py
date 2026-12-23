@@ -82,6 +82,13 @@ class BlogDetailView(DetailView):
     model = Blog
     template_name = 'blog/detail.html'
     context_object_name = 'blog'
+
+    def get_queryset(self):
+        visible = Q(is_published=True)
+        if self.request.user.is_authenticated:
+            visible |= Q(author=self.request.user)
+        return Blog.objects.filter(visible)
+
     def get_context_data(self, **kwargs):
         context =super().get_context_data(**kwargs)
         blog = self.get_object()
