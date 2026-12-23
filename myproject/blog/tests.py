@@ -89,3 +89,22 @@ class LikeAndCommentTests(BlogTestCase):
         comment = Comment.objects.create(blog=second, author=self.author, content='Elsewhere')
         response = self.client.post(self.comment_url, {'content': 'Wrong place', 'parent_id': comment.pk})
         self.assertEqual(response.status_code, 404)
+
+
+class OwnPostTests(BlogTestCase):
+    def setUp(self):
+        super().setUp()
+        self.client.force_login(self.author)
+
+    def test_create_a_post(self):
+        url = reverse('blog_create')
+        self.assertContains(self.client.get(url), 'Slug')
+        response = self.client.post(url, {'title': 'New', 'slug': 'my-new-post', 'content': 'Text', 'is_published': 'on'})
+        self.assertRedirects(response, '/blog/my-new-post/')
+        self.assertEqual(Blog.objects.get(slug='my-new-post').author, self.author)
+
+    def test_my_blogs_lists_only_my_posts(self):
+        Blog.objects.create(title='Not mine', slug='not-mine', content='Hi', author=self.other)
+        response = self.client.get(reverse('my_blogs'))
+        self.assertContains(response, 'First post')
+        self.assertNotContains(response, 'Not mine')

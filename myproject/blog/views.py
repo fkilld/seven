@@ -282,7 +282,7 @@ def my_blogs(request):
     context = {
         'page_obj': page_obj
     }
-    return render(request, 'blog/my_blogs.html', context)
+    return render(request, 'blog/my_blog.html', context)
 
 
 
